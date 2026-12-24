@@ -8,7 +8,7 @@ var touch_move = Vector2.ZERO
 var paused_input = false
 var jump_requested = false
 var yaw = 0.0
-var pitch = -0.21
+var pitch = -0.14
 var dash_time = 0.0
 var flying = false
 var descend_requested = false
@@ -30,12 +30,12 @@ func _ready() -> void:
 	add_child(pivot)
 	pivot.position.y = 1.5
 	var arm = SpringArm3D.new()
-	arm.spring_length = 5.4
+	arm.spring_length = 4.4
 	arm.margin = 0.15
 	arm.add_excluded_object(get_rid())
 	pivot.add_child(arm)
 	cam = Camera3D.new()
-	cam.fov = 68
+	cam.fov = 63
 	arm.add_child(cam)
 	cam.current = true
 	pivot.rotation.x = pitch

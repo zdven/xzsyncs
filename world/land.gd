@@ -105,10 +105,17 @@ func _ready() -> void:
 	add_child(fill)
 	var scenery = SCENERY.new()
 	add_child(scenery)
+	scenery.build_sect_approach()
 	textured(block(Vector3(0,-0.5,0),Vector3(160,1,160),Color("71896a"),true),MEADOW,MEADOW_NORMAL,Vector3(52,52,1))
-	textured(block(Vector3(0,0.02,0),Vector3(5,0.04,70),Color("a7a69b")),PAVING,PAVING_NORMAL,Vector3(2,28,1))
-	textured(block(Vector3(0,0.03,-22),Vector3(23,0.06,15),Color("a9aca7")),PAVING,PAVING_NORMAL,Vector3(9,6,1))
+	textured(block(Vector3(0,0.02,0),Vector3(9,0.04,70),Color("a7a69b")),PAVING,PAVING_NORMAL,Vector3(4,28,1))
+	textured(block(Vector3(0,0.03,-22),Vector3(26,0.06,19),Color("a9aca7")),PAVING,PAVING_NORMAL,Vector3(9,6,1))
 	var hall = mesh_at("hall",Vector3(0,0,-29),1.45)
+	for side in [-1.0,1.0]:
+		place_asset(PEAKS[1],Vector3(side*24,-6,-98),Vector3(19,40,20),0)
+		place_asset(MESHES["hall"],Vector3(side*24,23,-98),Vector3.ONE*1.5,0)
+		scenery.make_waterfall(Vector3(side*24,8,-84),25.0,2.8,0.0)
+	place_asset(PEAKS[0],Vector3(0,-8,-126),Vector3(30,60,24),0)
+	place_asset(MESHES["hall"],Vector3(0,39,-126),Vector3.ONE*2.2,0)
 	add_obstacle(hall.position + Vector3(0,2,0),Vector3(11.5,4,7.2))
 	for x in [-9,9]:
 		for z in [-9,2,13]:

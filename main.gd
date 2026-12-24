@@ -246,18 +246,14 @@ func build_hud() -> void:
 	hud.add_child(joy)
 	position_control(joy,0.01,0.65,0.23,0.99)
 	joy.moved.connect(func(v: Vector2): player.touch_move = v)
-	var actions = GridContainer.new()
-	actions.columns = 2
-	hud.add_child(actions)
-	position_control(actions,0.76,0.54,1,0.98)
-	button(actions,"Serang",func(): attack(false))
-	button(actions,"Qi",func(): attack(true))
-	button(actions,"Lompat",func(): player.jump_requested = true)
-	button(actions,"Dash",request_dash)
-	button(actions,"Interaksi",interact)
-	button(actions,"Bertapa",show_cultivation)
-	button(actions,"Terbang",request_flight)
-	button(actions,"Turun",func(): player.descend_requested = true)
+	combat_button("Serang","sword",Vector2(-106,-126),94,func(): attack(false))
+	combat_button("Qi","qi",Vector2(-194,-199),68,func(): attack(true))
+	combat_button("Dash","dash",Vector2(-192,-101),65,request_dash)
+	combat_button("Lompat","up",Vector2(-101,-224),66,func(): player.jump_requested = true)
+	combat_button("Interaksi","hand",Vector2(-265,-156),64,interact)
+	combat_button("Bertapa","meditate",Vector2(-266,-82),64,show_cultivation)
+	combat_button("Terbang","flight",Vector2(-172,-291),61,request_flight)
+	combat_button("Turun","down",Vector2(-99,-45),58,func(): player.descend_requested = true)
 	message = label("",19)
 	message.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	hud.add_child(message)
@@ -883,3 +879,45 @@ func update_local_schedule() -> void:
 		if npc.moving:
 			npc.rotation.y = atan2(-direction.x,-direction.z)
 			npc.position = npc.position.move_toward(desired,0.32)
+
+func combat_button(caption: String, glyph: String, center: Vector2, diameter: float, action: Callable) -> void:
+	var b = Button.new()
+	hud.add_child(b)
+	b.anchor_left = 1.0
+	b.anchor_right = 1.0
+	b.anchor_top = 1.0
+	b.anchor_bottom = 1.0
+	b.offset_left = center.x-diameter*0.5
+	b.offset_right = center.x+diameter*0.5
+	b.offset_top = center.y-diameter*0.5
+	b.offset_bottom = center.y+diameter*0.5
+	b.text = caption
+	b.add_theme_font_size_override("font_size",12)
+	b.icon_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	b.vertical_icon_alignment = VERTICAL_ALIGNMENT_TOP
+	b.expand_icon = false
+	b.focus_mode = Control.FOCUS_NONE
+	var paths = {
+		"sword":"<path d='M29 3L25 15 12 28 7 23 20 10Z M6 18L17 29 M5 31L10 26'/>",
+		"qi":"<path d='M18 3Q32 13 18 31Q3 22 13 10Q11 20 21 22Q27 12 18 3Z'/>",
+		"dash":"<path d='M4 10H19 M2 18H15 M6 26H19 M18 6L30 18 18 30'/>",
+		"up":"<path d='M18 30V5 M7 16L18 5 29 16'/>",
+		"down":"<path d='M18 5V30 M7 19L18 30 29 19'/>",
+		"hand":"<path d='M7 19V13Q7 9 10 9L12 19V6Q15 2 18 6V17V9Q21 6 24 10V19V13Q28 10 30 15V23Q28 32 18 32Q11 30 7 19Z'/>",
+		"meditate":"<circle cx='18' cy='7' r='4'/><path d='M18 12L12 22 5 28 18 26 31 28 24 22 18 12Z M8 20L18 16 28 20'/>",
+		"flight":"<path d='M18 5L4 16 12 15 8 28 18 22 28 28 24 15 32 16Z'/>"
+	}
+	var img = Image.new()
+	var svg = "<svg xmlns='http://www.w3.org/2000/svg' width='32' height='32' viewBox='0 0 36 36'><g fill='none' stroke='#e8eff8' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'>"+str(paths.get(glyph,""))+"</g></svg>"
+	if img.load_svg_from_string(svg) == OK:
+		b.icon = ImageTexture.create_from_image(img)
+	for state_name in ["normal","hover","pressed","focus","disabled"]:
+		var style = StyleBoxFlat.new()
+		style.bg_color = Color(0.10,0.20,0.31,0.83) if state_name != "pressed" else Color(0.28,0.45,0.56,0.96)
+		style.border_color = Color("c5b58b")
+		style.set_border_width_all(2 if glyph == "sword" else 1)
+		style.set_corner_radius_all(int(diameter*0.5))
+		style.content_margin_top = 7
+		style.content_margin_bottom = 5
+		b.add_theme_stylebox_override(state_name,style)
+	b.pressed.connect(action)

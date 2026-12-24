@@ -1,0 +1,25 @@
+extends Node
+
+func _ready() -> void:
+	State.slot = 97
+	State.new_game("zaidev",{"model":0,"robe":0,"height":1.0})
+	State.data.position = [0.0,0.1,10.0]
+	State.data.day_fraction = 0.46
+	var game = preload("res://main.tscn").instantiate()
+	add_child(game)
+	game.enter_world()
+	for i in range(90):
+		await get_tree().process_frame
+	await RenderingServer.frame_post_draw
+	if get_viewport().get_texture().get_image().save_png("res://screenshots/gameplay.png") != OK:
+		get_tree().quit(1)
+		return
+	game.show_cultivation()
+	for i in range(10):
+		await get_tree().process_frame
+	await RenderingServer.frame_post_draw
+	if get_viewport().get_texture().get_image().save_png("res://screenshots/cultivation.png") != OK:
+		get_tree().quit(1)
+		return
+	print("NAMXO_VISUAL_CAPTURE_OK")
+	get_tree().quit(0)
