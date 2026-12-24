@@ -741,6 +741,18 @@ func local_trade(key: String, buying: bool) -> void:
 
 func show_journal() -> void:
 	var p = panel("Catatan Perjalanan")
+	var chapter = clampi(int(State.data.get("story_chapter",0)),0,Journey.CHAPTERS.size())
+	if chapter < Journey.CHAPTERS.size():
+		p.add_child(label("Bab %d · %s" % [chapter+1,Journey.CHAPTERS[chapter][0]],24))
+		p.add_child(label(str(Journey.CHAPTERS[chapter][1]),17))
+		var claim = button(p,"Selesaikan bab",func():
+			var result = Journey.claim_chapter(State.data)
+			State.save_game()
+			show_journal()
+			body.add_child(label(result,15)))
+		claim.disabled = not Journey.chapter_ready(State.data,chapter)
+	else:
+		p.add_child(label("Perjalanan abadi",24))
 	p.add_child(label("Sekte: %s · Kontribusi %d" % [Journey.sect_rank(State.data),State.data.contribution]))
 	for id in State.data.visited_regions:
 		p.add_child(label("Dijelajahi: "+Journey.REGIONS[clampi(int(id),0,2)],17))
