@@ -68,7 +68,7 @@ func stone_block(pos: Vector3, size: Vector3) -> void:
 	obj.position = pos
 	obj.create_trimesh_collision()
 
-func sign(text: String, pos: Vector3) -> void:
+func place_sign(text: String, pos: Vector3) -> void:
 	var tag = Label3D.new()
 	tag.text = text
 	tag.billboard = BaseMaterial3D.BILLBOARD_ENABLED
@@ -96,7 +96,7 @@ func _ready() -> void:
 	if region_id == 0:
 		for z in [-12.0,12.0]:
 			place(HOUSE,0,z,Vector3.ONE*0.86,0)
-		sign("Lembah Bambu · Kamp Pengembara",Vector3(0,3,0))
+		place_sign("Lembah Bambu · Kamp Pengembara",Vector3(0,3,0))
 	else:
 		for x in [-7.0,7.0]:
 			for z in [-12.0,12.0]:
@@ -104,7 +104,7 @@ func _ready() -> void:
 				stone_block(Vector3(x,y+1.4,z),Vector3(1.2,2.8,1.2))
 				stone_block(Vector3(x,y+2.9,z),Vector3(1.8,0.25,1.8))
 		place(CRYSTAL,0,-13,Vector3.ONE*2.2,0)
-		sign("Reruntuhan Langit · Warisan Kuno",Vector3(0,3,-13))
+		place_sign("Reruntuhan Langit · Warisan Kuno",Vector3(0,3,-13))
 	for i in range(7):
 		var x = -67.0+i*22
 		for z in [-77.0,77.0]:
