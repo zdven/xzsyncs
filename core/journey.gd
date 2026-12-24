@@ -9,7 +9,7 @@ const REGIONS = ["Lembah Bambu", "Desa Qingyun", "Reruntuhan Langit"]
 const GOODS = {"herbs": ["Kristal herbal",4,2], "pills":["Pil pemulihan",15,9], "ore":["Bijih roh",7,4]}
 
 static func initialize(d: Dictionary) -> void:
-	var defaults = {"ore":0,"equipment":0,"profession_xp":0,"contribution":0,"reputation":0,"bounty":0,"bounty_start":0,"npc_lives":{},"visited_regions":[1],"world_events":[],"story_choices":{},"tribulations":0,"tribulation_attempts":0,"day_fraction":0.22,"fate":{}}
+	var defaults = {"story_chapter":0,"contracts_completed":0,"ore":0,"equipment":0,"profession_xp":0,"contribution":0,"reputation":0,"bounty":0,"bounty_start":0,"npc_lives":{},"visited_regions":[1],"world_events":[],"story_choices":{},"tribulations":0,"tribulation_attempts":0,"day_fraction":0.22,"fate":{}}
 	for key in defaults:
 		if not d.has(key):
 			d[key] = defaults[key]
@@ -120,6 +120,7 @@ static func bounty(d: Dictionary) -> String:
 	if int(d.kills)-int(d.bounty_start) < 3:
 		return "Kontrak: %d/3 serigala." % mini(3,int(d.kills)-int(d.bounty_start))
 	d.bounty = 0
+	d.contracts_completed = int(d.get("contracts_completed",0))+1
 	d.stones += 35
 	d.contribution += 20
 	d.reputation += 5
@@ -131,3 +132,30 @@ static func sect_rank(d: Dictionary) -> String:
 		return "Kultivator bebas"
 	var points = int(d.contribution)
 	return "Tetua" if points >= 400 else ("Murid inti" if points >= 160 else ("Murid dalam" if points >= 60 else "Murid luar"))
+
+const CHAPTERS = [
+	["Birth of Destiny","Selesaikan ujian Tetua Shen dan pilih jalanmu.",30],
+	["Path of Cultivation","Jelajahi tiga wilayah dan capai Foundation Establishment.",60],
+	["Rise of the Cultivator","Capai realm kelima dan selesaikan tiga kontrak berburu.",120],
+	["War of the Realms","Capai Mahayana dan lewati dua kesengsaraan.",240],
+	["Heavenly Ascension","Capai Earth Immortal dan lewati tiga kesengsaraan.",500]
+]
+
+static func chapter_ready(d: Dictionary, chapter: int) -> bool:
+	match chapter:
+		0: return int(d.quest) >= 3
+		1: return d.visited_regions.size() >= 3 and int(d.realm) >= 3
+		2: return int(d.realm) >= 4 and int(d.get("contracts_completed",0)) >= 3
+		3: return int(d.realm) >= 10 and int(d.tribulations) >= 2
+		4: return int(d.realm) >= 12 and int(d.tribulations) >= 3
+	return false
+
+static func claim_chapter(d: Dictionary) -> String:
+	var chapter = clampi(int(d.get("story_chapter",0)),0,CHAPTERS.size())
+	if chapter == CHAPTERS.size():
+		return "Perjalanan abadi berlanjut."
+	if not chapter_ready(d,chapter):
+		return "Tujuan bab belum terpenuhi."
+	d.stones += int(CHAPTERS[chapter][2])
+	d.story_chapter = chapter+1
+	return "Bab selesai: %s · +%d batu roh" % [CHAPTERS[chapter][0],CHAPTERS[chapter][2]]
