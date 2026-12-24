@@ -7,7 +7,7 @@ from pathlib import Path
 ROOT=Path(__file__).resolve().parents[1]
 CHARACTERS={'hero','hero_female','disciple','rival','female_blue','female_red','elder'}
 STATIC={'house','hall','sword','tree','tree_pine','tree_blossom','bamboo','crystal','karst_0','karst_1','karst_2','karst_far_0','karst_far_1','karst_far_2'}
-ANIMATIONS={'idle','walk','attack_1','attack_2','attack_3'}
+ANIMATIONS={'idle','walk','run','jump','attack_1','attack_2','attack_3','meditate'}
 
 def inspect(path,slot):
     b=path.read_bytes()
